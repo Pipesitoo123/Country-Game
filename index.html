@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4CAF50">
+<title>🌍 Country Game</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #f0f4f8;
+  text-align: center;
+  padding: 10px;
+  margin: 0;
+}
+
+button {
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  margin: 6px 0;
+  width: 90%;
+  max-width: 350px;
+}
+
+#game, #results, #list {
+  display: none;
+}
+
+#display {
+  font-size: 18px;
+  margin-bottom: 10px;
+  min-height: 40px;
+}
+
+input {
+  padding: 12px;
+  width: 90%;
+  max-width: 350px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+#closeBtn {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  font-size: 18px;
+  background: red;
+  color: white;
+  width: auto;
+  padding: 8px 12px;
+}
+
+#countryList {
+  max-height: 60vh;
+  overflow-y: auto;
+  text-align: left;
+  padding: 10px;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<!-- MENU -->
+<div id="menu">
+  <button onclick="startGame()">▶️ Start Game</button>
+  <button onclick="showList()">📚 View Countries</button>
+</div>
+
+<!-- LIST -->
+<div id="list">
+  <h2>🌍 All Countries</h2>
+  <div id="countryList"></div>
+  <button onclick="back()">🔙 Back</button>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <button id="closeBtn" onclick="endGame()">❌</button>
+  <div id="display">🌍 0 / 195 — Start typing countries...</div>
+  <input id="input" placeholder="Type country + Enter">
+</div>
+
+<!-- RESULTS -->
+<div id="results"></div>
+
+<script>
+
+// 🌍 FULL COUNTRY LIST (195)
+const countries = [
+{name:"Afghanistan",es:"Afganistán",code:"AF"},
+{name:"Albania",es:"Albania",code:"AL"},
+{name:"Algeria",es:"Argelia",code:"DZ"},
+{name:"Andorra",es:"Andorra",code:"AD"},
+{name:"Angola",es:"Angola",code:"AO"},
+{name:"Antigua and Barbuda",es:"Antigua y Barbuda",code:"AG"},
+{name:"Argentina",es:"Argentina",code:"AR"},
+{name:"Armenia",es:"Armenia",code:"AM"},
+{name:"Australia",es:"Australia",code:"AU"},
+{name:"Austria",es:"Austria",code:"AT"},
+{name:"Azerbaijan",es:"Azerbaiyán",code:"AZ"},
+{name:"Bahamas",es:"Bahamas",code:"BS"},
+{name:"Bahrain",es:"Baréin",code:"BH"},
+{name:"Bangladesh",es:"Bangladés",code:"BD"},
+{name:"Barbados",es:"Barbados",code:"BB"},
+{name:"Belarus",es:"Bielorrusia",code:"BY"},
+{name:"Belgium",es:"Bélgica",code:"BE"},
+{name:"Belize",es:"Belice",code:"BZ"},
+{name:"Benin",es:"Benín",code:"BJ"},
+{name:"Bhutan",es:"Bután",code:"BT"},
+{name:"Bolivia",es:"Bolivia",code:"BO"},
+{name:"Bosnia and Herzegovina",es:"Bosnia y Herzegovina",code:"BA"},
+{name:"Botswana",es:"Botsuana",code:"BW"},
+{name:"Brazil",es:"Brasil",code:"BR"},
+{name:"Brunei",es:"Brunéi",code:"BN"},
+{name:"Bulgaria",es:"Bulgaria",code:"BG"},
+{name:"Burkina Faso",es:"Burkina Faso",code:"BF"},
+{name:"Burundi",es:"Burundi",code:"BI"},
+{name:"Cabo Verde",es:"Cabo Verde",code:"CV"},
+{name:"Cambodia",es:"Camboya",code:"KH"},
+{name:"Cameroon",es:"Camerún",code:"CM"},
+{name:"Canada",es:"Canadá",code:"CA"},
+{name:"Central African Republic",es:"República Centroafricana",code:"CF"},
+{name:"Chad",es:"Chad",code:"TD"},
+{name:"Chile",es:"Chile",code:"CL"},
+{name:"China",es:"China",code:"CN"},
+{name:"Colombia",es:"Colombia",code:"CO"},
+{name:"Comoros",es:"Comoras",code:"KM"},
+{name:"Congo",es:"Congo",code:"CG"},
+{name:"Costa Rica",es:"Costa Rica",code:"CR"},
+{name:"Croatia",es:"Croacia",code:"HR"},
+{name:"Cuba",es:"Cuba",code:"CU"},
+{name:"Cyprus",es:"Chipre",code:"CY"},
+{name:"Czech Republic",es:"República Checa",code:"CZ"},
+{name:"Democratic Republic of the Congo",es:"República Democrática del Congo",code:"CD"},
+{name:"Denmark",es:"Dinamarca",code:"DK"},
+{name:"Djibouti",es:"Yibuti",code:"DJ"},
+{name:"Dominica",es:"Dominica",code:"DM"},
+{name:"Dominican Republic",es:"República Dominicana",code:"DO"},
+{name:"Ecuador",es:"Ecuador",code:"EC"},
+{name:"Egypt",es:"Egipto",code:"EG"},
+{name:"El Salvador",es:"El Salvador",code:"SV"},
+{name:"Equatorial Guinea",es:"Guinea Ecuatorial",code:"GQ"},
+{name:"Eritrea",es:"Eritrea",code:"ER"},
+{name:"Estonia",es:"Estonia",code:"EE"},
+{name:"Eswatini",es:"Esuatini",code:"SZ"},
+{name:"Ethiopia",es:"Etiopía",code:"ET"},
+{name:"Fiji",es:"Fiyi",code:"FJ"},
+{name:"Finland",es:"Finlandia",code:"FI"},
+{name:"France",es:"Francia",code:"FR"},
+{name:"Gabon",es:"Gabón",code:"GA"},
+{name:"Gambia",es:"Gambia",code:"GM"},
+{name:"Georgia",es:"Georgia",code:"GE"},
+{name:"Germany",es:"Alemania",code:"DE"},
+{name:"Ghana",es:"Ghana",code:"GH"},
+{name:"Greece",es:"Grecia",code:"GR"},
+{name:"Grenada",es:"Granada",code:"GD"},
+{name:"Guatemala",es:"Guatemala",code:"GT"},
+{name:"Guinea",es:"Guinea",code:"GN"},
+{name:"Guinea-Bissau",es:"Guinea-Bisáu",code:"GW"},
+{name:"Guyana",es:"Guyana",code:"GY"},
+{name:"Haiti",es:"Haití",code:"HT"},
+{name:"Honduras",es:"Honduras",code:"HN"},
+{name:"Hungary",es:"Hungría",code:"HU"},
+{name:"Iceland",es:"Islandia",code:"IS"},
+{name:"India",es:"India",code:"IN"},
+{name:"Indonesia",es:"Indonesia",code:"ID"},
+{name:"Iran",es:"Irán",code:"IR"},
+{name:"Iraq",es:"Irak",code:"IQ"},
+{name:"Ireland",es:"Irlanda",code:"IE"},
+{name:"Israel",es:"Israel",code:"IL"},
+{name:"Italy",es:"Italia",code:"IT"},
+{name:"Jamaica",es:"Jamaica",code:"JM"},
+{name:"Japan",es:"Japón",code:"JP"},
+{name:"Jordan",es:"Jordania",code:"JO"},
+{name:"Kazakhstan",es:"Kazajistán",code:"KZ"},
+{name:"Kenya",es:"Kenia",code:"KE"},
+{name:"Kiribati",es:"Kiribati",code:"KI"},
+{name:"Kuwait",es:"Kuwait",code:"KW"},
+{name:"Kyrgyzstan",es:"Kirguistán",code:"KG"},
+{name:"Laos",es:"Laos",code:"LA"},
+{name:"Latvia",es:"Letonia",code:"LV"},
+{name:"Lebanon",es:"Líbano",code:"LB"},
+{name:"Lesotho",es:"Lesoto",code:"LS"},
+{name:"Liberia",es:"Liberia",code:"LR"},
+{name:"Libya",es:"Libia",code:"LY"},
+{name:"Liechtenstein",es:"Liechtenstein",code:"LI"},
+{name:"Lithuania",es:"Lituania",code:"LT"},
+{name:"Luxembourg",es:"Luxemburgo",code:"LU"},
+{name:"Madagascar",es:"Madagascar",code:"MG"},
+{name:"Malawi",es:"Malaui",code:"MW"},
+{name:"Malaysia",es:"Malasia",code:"MY"},
+{name:"Maldives",es:"Maldivas",code:"MV"},
+{name:"Mali",es:"Malí",code:"ML"},
+{name:"Malta",es:"Malta",code:"MT"},
+{name:"Marshall Islands",es:"Islas Marshall",code:"MH"},
+{name:"Mauritania",es:"Mauritania",code:"MR"},
+{name:"Mauritius",es:"Mauricio",code:"MU"},
+{name:"Mexico",es:"México",code:"MX"},
+{name:"Micronesia",es:"Micronesia",code:"FM"},
+{name:"Moldova",es:"Moldavia",code:"MD"},
+{name:"Monaco",es:"Mónaco",code:"MC"},
+{name:"Mongolia",es:"Mongolia",code:"MN"},
+{name:"Montenegro",es:"Montenegro",code:"ME"},
+{name:"Morocco",es:"Marruecos",code:"MA"},
+{name:"Mozambique",es:"Mozambique",code:"MZ"},
+{name:"Myanmar",es:"Myanmar",code:"MM"},
+{name:"Namibia",es:"Namibia",code:"NA"},
+{name:"Nauru",es:"Nauru",code:"NR"},
+{name:"Nepal",es:"Nepal",code:"NP"},
+{name:"Netherlands",es:"Países Bajos",code:"NL"},
+{name:"New Zealand",es:"Nueva Zelanda",code:"NZ"},
+{name:"Nicaragua",es:"Nicaragua",code:"NI"},
+{name:"Niger",es:"Níger",code:"NE"},
+{name:"Nigeria",es:"Nigeria",code:"NG"},
+{name:"North Korea",es:"Corea del Norte",code:"KP"},
+{name:"North Macedonia",es:"Macedonia del Norte",code:"MK"},
+{name:"Norway",es:"Noruega",code:"NO"},
+{name:"Oman",es:"Omán",code:"OM"},
+{name:"Pakistan",es:"Pakistán",code:"PK"},
+{name:"Palau",es:"Palaos",code:"PW"},
+{name:"Panama",es:"Panamá",code:"PA"},
+{name:"Papua New Guinea",es:"Papúa Nueva Guinea",code:"PG"},
+{name:"Paraguay",es:"Paraguay",code:"PY"},
+{name:"Peru",es:"Perú",code:"PE"},
+{name:"Philippines",es:"Filipinas",code:"PH"},
+{name:"Poland",es:"Polonia",code:"PL"},
+{name:"Portugal",es:"Portugal",code:"PT"},
+{name:"Qatar",es:"Catar",code:"QA"},
+{name:"Romania",es:"Rumanía",code:"RO"},
+{name:"Russia",es:"Rusia",code:"RU"},
+{name:"Rwanda",es:"Ruanda",code:"RW"},
+{name:"Saint Kitts and Nevis",es:"San Cristóbal y Nieves",code:"KN"},
+{name:"Saint Lucia",es:"Santa Lucía",code:"LC"},
+{name:"Saint Vincent and the Grenadines",es:"San Vicente y las Granadinas",code:"VC"},
+{name:"Samoa",es:"Samoa",code:"WS"},
+{name:"San Marino",es:"San Marino",code:"SM"},
+{name:"Sao Tome and Principe",es:"Santo Tomé y Príncipe",code:"ST"},
+{name:"Saudi Arabia",es:"Arabia Saudita",code:"SA"},
+{name:"Senegal",es:"Senegal",code:"SN"},
+{name:"Serbia",es:"Serbia",code:"RS"},
+{name:"Seychelles",es:"Seychelles",code:"SC"},
+{name:"Sierra Leone",es:"Sierra Leona",code:"SL"},
+{name:"Singapore",es:"Singapur",code:"SG"},
+{name:"Slovakia",es:"Eslovaquia",code:"SK"},
+{name:"Slovenia",es:"Eslovenia",code:"SI"},
+{name:"Solomon Islands",es:"Islas Salomón",code:"SB"},
+{name:"Somalia",es:"Somalia",code:"SO"},
+{name:"South Africa",es:"Sudáfrica",code:"ZA"},
+{name:"South Sudan",es:"Sudán del Sur",code:"SS"},
+{name:"Spain",es:"España",code:"ES"},
+{name:"Sri Lanka",es:"Sri Lanka",code:"LK"},
+{name:"Sudan",es:"Sudán",code:"SD"},
+{name:"Suriname",es:"Surinam",code:"SR"},
+{name:"Sweden",es:"Suecia",code:"SE"},
+{name:"Switzerland",es:"Suiza",code:"CH"},
+{name:"Syria",es:"Siria",code:"SY"},
+{name:"Taiwan",es:"Taiwán",code:"TW"},
+{name:"Tajikistan",es:"Tayikistán",code:"TJ"},
+{name:"Tanzania",es:"Tanzania",code:"TZ"},
+{name:"Thailand",es:"Tailandia",code:"TH"},
+{name:"Timor-Leste",es:"Timor Oriental",code:"TL"},
+{name:"Togo",es:"Togo",code:"TG"},
+{name:"Tonga",es:"Tonga",code:"TO"},
+{name:"Trinidad and Tobago",es:"Trinidad y Tobago",code:"TT"},
+{name:"Tunisia",es:"Túnez",code:"TN"},
+{name:"Turkey",es:"Turquía",code:"TR"},
+{name:"Turkmenistan",es:"Turkmenistán",code:"TM"},
+{name:"Tuvalu",es:"Tuvalu",code:"TV"},
+{name:"Uganda",es:"Uganda",code:"UG"},
+{name:"Ukraine",es:"Ucrania",code:"UA"},
+{name:"United Arab Emirates",es:"Emiratos Árabes Unidos",code:"AE"},
+{name:"United Kingdom",es:"Reino Unido",code:"GB"},
+{name:"United States",es:"Estados Unidos",code:"US"},
+{name:"Uruguay",es:"Uruguay",code:"UY"},
+{name:"Uzbekistan",es:"Uzbekistán",code:"UZ"},
+{name:"Vanuatu",es:"Vanuatu",code:"VU"},
+{name:"Vatican City",es:"Ciudad del Vaticano",code:"VA"},
+{name:"Venezuela",es:"Venezuela",code:"VE"},
+{name:"Vietnam",es:"Vietnam",code:"VN"},
+{name:"Yemen",es:"Yemen",code:"YE"},
+{name:"Zambia",es:"Zambia",code:"ZM"},
+{name:"Zimbabwe",es:"Zimbabue",code:"ZW"}
+];
+
+// normalize
+function normalize(text){
+  return text.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+// flag
+function flag(code){
+  return code.toUpperCase().replace(/./g, c => 
+    String.fromCodePoint(127397 + c.charCodeAt())
+  );
+}
+
+let foundCountries = [];
+
+// START
+function startGame(){
+  menu.style.display = "none";
+  list.style.display = "none";
+  results.style.display = "none";
+  game.style.display = "block";
+  foundCountries = [];
+  display.textContent = "🌍 0 / 195 — Start typing countries...";
+}
+
+// SHOW LIST
+function showList(){
+  menu.style.display = "none";
+  list.style.display = "block";
+
+  countryList.innerHTML = countries
+    .map(c => `${flag(c.code)} ${c.name} / ${c.es}`)
+    .join("<br>");
+}
+
+// END
+function endGame(){
+  game.style.display = "none";
+
+  let count = foundCountries.length;
+  let high = localStorage.getItem("highscore") || 0;
+
+  if(count > high){
+    localStorage.setItem("highscore", count);
+    high = count;
+  }
+
+  results.innerHTML = `
+    <h2>📊 Results</h2>
+    <p>🌍 Countries named: <b>${count} / 195</b></p>
+    <p>🏆 High Score: <b>${high}</b></p>
+    <p>${foundCountries.join(", ")}</p>
+    <br>
+    <button onclick="back()">🔙 Back</button>
+  `;
+
+  results.style.display = "block";
+}
+
+// BACK
+function back(){
+  results.style.display = "none";
+  list.style.display = "none";
+  menu.style.display = "block";
+}
+
+// INPUT
+input.addEventListener("keydown", (e)=>{
+  if(e.key === "Enter"){
+    let value = normalize(input.value.trim());
+
+    let found = countries.find(c =>
+      normalize(c.name) === value ||
+      normalize(c.es) === value
+    );
+
+    if(found && !foundCountries.includes(found.name)){
+      foundCountries.push(found.name);
+      display.textContent =
+        `${flag(found.code)} ${found.name} ✅ | 🌍 ${foundCountries.length} / 195`;
+    } else {
+      display.textContent =
+        `❌ Already used or invalid | 🌍 ${foundCountries.length} / 195`;
+    }
+
+    input.value = "";
+  }
+});
+
+</script>
+</body>
+</html>
